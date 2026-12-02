@@ -1,7 +1,14 @@
 import type { Request } from 'express';
-import { badRequest, ok, serverError } from '../helpers';
+import {
+  badRequest,
+  manyRequests,
+  notFound,
+  ok,
+  serverError,
+} from '../helpers';
 import { chatSchema } from '../../schemas/chat';
 import type { IChatUseCase } from '../../interfaces/use-cases';
+import { AgentCallLimitExceededError, ApiKeyNotFoundError } from '../../errors';
 
 export class ChatAgentController {
   private chatUseCase: IChatUseCase;
@@ -24,6 +31,15 @@ export class ChatAgentController {
       return ok(result);
     } catch (error) {
       console.error(error);
+
+      if (error instanceof AgentCallLimitExceededError) {
+        return manyRequests();
+      }
+
+      if (error instanceof ApiKeyNotFoundError) {
+        return notFound({ code: 'API_KEY_NOT_FOUND' });
+      }
+
       return serverError();
     }
   }
@@ -35,6 +51,6 @@ export class ChatAgentController {
 
   async clear(request: Request) {
     await this.chatUseCase.clear(request.userId as string);
-    return ok({ message: 'Chat history cleared' });
+    return ok({ code: 'CHAT_CLEAR_SUCCESS', message: 'Chat history cleared' });
   }
 }

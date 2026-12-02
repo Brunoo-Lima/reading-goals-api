@@ -35,4 +35,7 @@ export const apiErrorMessages: Record<string, string> = {
   EXTERNAL_ERROR: 'Ocorreu um error externo. Tente novamente.',
   GOAL_PROGRESS_EXCEEDS_TARGET_ERROR:
     'O progresso da meta não pode exceder o valor-alvo',
+  API_KEY_NOT_FOUND: 'API KEY não encontrada.',
+  MANY_REQUESTS: 'Excesso de requisições',
+  CHAT_CLEAR_SUCCESS: 'Chat limpo com sucesso!',
 };

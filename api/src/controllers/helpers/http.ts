@@ -54,3 +54,11 @@ export const forbidden = () => ({
     message: 'Forbidden',
   },
 });
+
+export const manyRequests = () => ({
+  statusCode: 429,
+  body: {
+    code: 'MANY_REQUESTS',
+    message: 'manyRequests',
+  },
+});

@@ -1,5 +1,6 @@
 import type { IAgentInput } from '../../@types/IAgentInput';
 import type { IBook } from '../../@types/IBook';
+import { AgentCallLimitExceededError, ApiKeyNotFoundError } from '../../errors';
 import type {
   ICreateBookUseCase,
   IGetMyBooksUseCase,
@@ -31,7 +32,7 @@ export class AgentUseCase {
   }
 
   async execute(userId: string, input: IAgentInput) {
-    if (!process.env.API_KEY) throw new Error('API_KEY is not configured');
+    if (!process.env.API_KEY) throw new ApiKeyNotFoundError();
 
     const createResponse = (
       requestInput:
@@ -62,6 +63,7 @@ export class AgentUseCase {
       const calls = response.output.filter(
         (item) => item.type === 'function_call',
       );
+
       if (calls.length === 0)
         return {
           responseId: response.id,
@@ -71,9 +73,12 @@ export class AgentUseCase {
         };
 
       const outputs = [];
+
       for (const call of calls) {
         const args = JSON.parse(call.arguments) as Record<string, unknown>;
+
         let result: unknown;
+
         if (call.name === 'list_my_books') {
           result = await this.getMyBooksUseCase.execute(
             userId,
@@ -88,6 +93,7 @@ export class AgentUseCase {
             userId,
             typeof args.search === 'string' ? args.search : undefined,
           );
+
           result = books.map((book) => ({
             title: book.title,
             status: book.status,
@@ -134,6 +140,6 @@ export class AgentUseCase {
       }
       response = await createResponse(outputs, response.id);
     }
-    throw new Error('Agent tool call limit exceeded');
+    throw new AgentCallLimitExceededError();
   }
 }

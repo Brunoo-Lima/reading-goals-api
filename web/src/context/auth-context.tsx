@@ -52,7 +52,6 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
     } catch (error) {
       console.error(error);
       setUser(null);
-      navigate('/');
       return;
     }
 
@@ -70,7 +69,7 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
     //     };
     //   });
     // }
-  }, [navigate]);
+  }, []);
 
   useEffect(() => {
     const getUserData = async () => {
